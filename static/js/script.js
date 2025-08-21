@@ -168,7 +168,6 @@ function showToast(message) {
       .then(data => {
           showToast(data.message);
 
-          // Zmiana koloru przycisku na stałe
         if (data.saved) {
                 btn.textContent = "Saved";
                 btn.classList.remove('bg-blue-500', 'hover:bg-blue-600');
@@ -191,24 +190,20 @@ function showToast(message) {
   }
 
  function showPlaylistDropdown(track_id, btn) {
-    // Sprawdź, czy dropdown już istnieje
     let existingDropdown = document.querySelector('.playlist-dropdown');
     if (existingDropdown) {
         existingDropdown.remove();
-        // Jeśli dropdown już był pod tym samym przyciskiem, kończymy funkcję
         if (existingDropdown.dataset.trackId === track_id) {
             return;
         }
     }
 
-    // Tworzymy nowy dropdown
     let dropdown = document.createElement('div');
     dropdown.className = 'playlist-dropdown absolute bg-white shadow-lg rounded p-2 z-50';
     dropdown.dataset.trackId = track_id; // żeby wiedzieć, do którego tracka należy
     dropdown.style.minWidth = '150px';
     document.body.appendChild(dropdown);
 
-    // Pozycjonowanie dropdown pod przyciskiem
     const rect = btn.getBoundingClientRect();
     dropdown.style.top = `${rect.bottom + window.scrollY}px`;
     dropdown.style.left = `${rect.left + window.scrollX}px`;
@@ -234,7 +229,6 @@ function showToast(message) {
             });
         });
 
-    // Zamknięcie dropdown przy kliknięciu poza nim
     const closeDropdown = (e) => {
         if (!dropdown.contains(e.target) && e.target !== btn) {
             dropdown.remove();
@@ -258,7 +252,7 @@ function addTrackToPlaylist(track_id, playlist_id, dropdown) {
             showToast("Error: " + data.error);
         } else {
             showToast(data.message);
-            dropdown.remove(); // zamykamy dropdown
+            dropdown.remove();
         }
     })
     .catch(err => {
