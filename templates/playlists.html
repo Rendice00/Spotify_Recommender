@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title></title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <style>
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeIn 0.5s ease-in-out;
+    }
+    
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    </style>
+    </head>
+    <body>
+    
+    {% include 'navbar.html' %}
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6"></div>
+    {% if playlists %}
+      <section class="mb-8">
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 pt-12">
+          {% for playlist in playlists %}
+            <div class="flex flex-col items-center fade-in">
+              <a href="{{ playlist.external_urls.spotify }}" target="_blank" class="group">
+                <div class="w-40 h-40 bg-gray-300 rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-200">
+                  {% if playlist.images and playlist.images|length > 0 %}
+                    <img 
+                      src="{{ playlist.images[0].url }}" 
+                      alt="{{ playlist.name }}" 
+                      class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-200"
+                    />
+                  {% else %}
+                    <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-400 to-gray-600">
+                      <svg class="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM15.657 6.343a1 1 0 011.414 0A9.972 9.972 0 0119 12a9.972 9.972 0 01-1.929 5.657 1 1 0 11-1.414-1.414A7.971 7.971 0 0017 12c0-1.594-.471-3.076-1.343-4.243a1 1 0 010-1.414zm-2.829 2.828a1 1 0 011.415 0A5.983 5.983 0 0115 12a5.983 5.983 0 01-.757 2.829 1 1 0 11-1.415-1.415A3.987 3.987 0 0013 12a3.987 3.987 0 00-.172-1.414 1 1 0 010-1.415z" clip-rule="evenodd"></path>
+                      </svg>
+                    </div>
+                  {% endif %}
+                </div>
+              </a>
+              <div class="mt-2 text-center">
+                <a href="{{ playlist.external_urls.spotify }}" target="_blank" class="text-sm font-medium text-gray-800 hover:text-blue-600 transition-colors duration-200 line-clamp-2">
+                  {{ playlist.name }}
+                </a>
+                <p class="text-xs text-gray-500 mt-1">{{ playlist.tracks.total }} tracks</p>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+    {% else %}
+      <div class="text-center py-12">
+        <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>
+        </svg>
+        <p class="text-gray-600 text-lg">You have no playlists.</p>
+      </div>
+    {% endif %}
+    </body>
+</html>
+    

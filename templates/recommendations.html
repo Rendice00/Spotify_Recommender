@@ -1,0 +1,25 @@
+{% autoescape true %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Recommendations</title>
+</head>
+<body class="bg-gray-100">
+    {% include 'navbar.html' %}
+    <h1>{{name}} Recommendations</h1>
+    {% if tracks %}
+    <ul>
+        {% for track in tracks %}
+            <li>
+                <a href="{{ track[1] }}" target="_blank">{{ track[0] }}</a>
+            </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p>You have no recommendations.</p>
+{% endif %}
+</body>
+{% endautoescape %}
+</html>

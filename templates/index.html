@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <title>Your Spotify Playlists</title>
+  <style>
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .spinner {
+      animation: spin 1s linear infinite;
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.5s ease-in-out;
+    }
+    .delay-1 { animation-delay: 0.2s; }
+    .delay-2 { animation-delay: 0.4s; }
+    .delay-3 { animation-delay: 0.6s; }
+    .delay-4 { animation-delay: 0.8s; }
+
+    
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    
+    .gradient-1 { background: linear-gradient(45deg, #ff6b6b, #4ecdc4); }
+    .gradient-2 { background: linear-gradient(45deg, #a8edea, #fed6e3); }
+    .gradient-3 { background: linear-gradient(45deg, #ff9a9e, #fecfef); }
+    .gradient-4 { background: linear-gradient(45deg, #667eea, #764ba2); }
+    .gradient-5 { background: linear-gradient(45deg, #f093fb, #f5576c); }
+    .gradient-6 { background: linear-gradient(45deg, #4facfe, #00f2fe); }
+    .gradient-7 { background: linear-gradient(45deg, #43e97b, #38f9d7); }
+    .gradient-8 { background: linear-gradient(45deg, #fa709a, #fee140); }
+    .gradient-9 { background: linear-gradient(45deg, #a8edea, #fed6e3); }
+    .gradient-10 { background: linear-gradient(45deg, #ff758c, #ff7eb3); }
+  </style>
+</head>
+<body class="bg-gray-100 text-gray-800 font-sans">
+  
+  {% include 'navbar.html' %}
+
+  <main class="max-w-6xl mx-auto p-6">
+  <header class="mb-6">
+    <h1 class="text-3xl font-bold mb-2">🎵 Music Recommendations</h1>
+  </header>
+  <section>
+    <div class="flex flex-col items-center mb-4">
+      {% if top_artists %}
+  <div class="mb-4 text-center">
+      <h2 class="text-lg font-semibold mb-2">Pick one of your favourite artists <br>
+    to generate recommendations based on this artist</h2>
+    <div class="flex flex-wrap justify-center gap-3">
+      {% for artist in top_artists %}
+        <button
+        onclick="searchTopArtist('{{ artist }}')"
+        class="px-5 py-2 rounded-full text-white font-semibold shadow-md transition transform hover:scale-105 hover:shadow-lg
+               gradient-{{ (loop.index0 % 10) + 1 }} hover:brightness-110"
+      >          
+      {{ artist }}
+        </button>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+      <button
+        id="generateBtn"
+        onclick="generateRecommendations()"
+        class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-6 rounded-full shadow-lg transform hover:scale-105 transition-all duration-250 disabled:opacity-70 disabled:transform-none"
+      >
+       Favourite Genre Recommendations
+      </button>
+    </div>
+
+    <div id="loading" class="hidden text-center mb-6">
+      <div class="inline-block w-8 h-8 border-4 border-gray-200 border-t-green-500 rounded-full spinner"></div>
+      <p class="text-gray-600 mt-2">Finding your perfect songs...</p>
+    </div>
+
+    <div id="error" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4"></div>
+
+    <div id="initialRecommendations" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-8">
+  {% for track in recommendations %}
+    {% set title, url, track_id, image_url, saved = track %}
+    {% set artist = title.split(' - ')[0] if ' - ' in title else 'Unknown Artist' %}
+    {% set song = title.split(' - ')[1] if ' - ' in title else title %}
+    <div class="bg-white rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 fade-in overflow-hidden">
+      <div class="gradient-{{ loop.index % 10 + 1 }} h-48 flex items-center justify-center relative overflow-hidden">
+        {% if image_url %}
+          <img src="{{ image_url }}" alt="{{ song }}" class="w-full h-full object-cover absolute inset-0">
+        {% else %}
+          <div class="absolute inset-0 bg-black bg-opacity-20"></div>
+          <div class="relative z-10 text-center">
+            <span class="text-6xl opacity-90 drop-shadow-lg">🎵</span>
+          </div>
+        {% endif %}
+      </div>
+      <div class="p-4 flex flex-col h-40 text-center">
+        <div class="mb-4">
+          <h3 class="font-bold text-gray-800 text-lg leading-tight line-clamp-2">{{ song }}</h3>
+          <p class="text-gray-600 text-sm line-clamp-2">{{ artist }}</p>
+        </div>
+        <div class="flex justify-center gap-2 mt-auto">
+          <a href="{{ url }}" target="_blank"
+             class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-full text-sm font-semibold transition-colors duration-200">
+            Play ▶
+          </a>
+          <button onclick="saveTrack('{{ track_id }}', this)"
+                  class="px-4 py-2 rounded-full text-sm font-semibold transition-colors duration-200
+                  {% if saved %}
+                    bg-green-500 hover:bg-green-600 text-white
+                  {% else %}
+                    bg-blue-500 hover:bg-blue-600 text-white
+                  {% endif %}">
+            {% if saved %}Saved{% else %}Save 💾{% endif %}
+          </button>
+          <button onclick="showPlaylistDropdown('{{ track_id }}', this)"
+                  class="px-4 py-2 rounded-full text-sm font-semibold bg-purple-500 hover:bg-purple-600 text-white">
+            Add to Playlist
+          </button>
+          <div class="playlist-dropdown hidden absolute bg-white shadow-lg rounded p-2 mt-1 z-50"></div>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+    <div id="dynamicRecommendations" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-8"></div>
+  </section>
+  </main>
+
+  <script>
+  function generateRecommendations() {
+    const button = document.getElementById('generateBtn');
+    const loading = document.getElementById('loading');
+    const initialRecommendations = document.getElementById('initialRecommendations');
+    const dynamicRecommendations = document.getElementById('dynamicRecommendations');
+    const error = document.getElementById('error');
+
+    // Reset previous state
+    error.classList.add('hidden');
+
+    // Show loading state
+    button.disabled = true;
+    button.textContent = 'Generating...';
+    loading.classList.remove('hidden');
+
+    // Hide initial recommendations and show the dynamic one
+    initialRecommendations.classList.add('hidden');
+    dynamicRecommendations.classList.remove('hidden');
+    dynamicRecommendations.innerHTML = ''; // Clear existing dynamic recommendations
+
+    fetch('/recommendations_genre_search?force_refresh=true', {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json' }
+    })
+    .then(response => {
+      if (!response.ok) {
+        throw new Error('Failed to fetch recommendations');
+      }
+      return response.json();
+    })
+    .then(data => {
+      if (!data.tracks || data.tracks.length === 0) {
+        showError('No recommendations found. Try listening to more music!');
+        return;
+      }
+      displayRecommendations(data.tracks);
+    })
+    .catch(err => {
+      console.error('Error:', err);
+      showError('Failed to generate recommendations. Please try again.');
+    })
+    .finally(() => {
+      button.disabled = false;
+      button.textContent = 'Favourite Genre Recommendations';
+      loading.classList.add('hidden');
+    });
+  }
+
+  function searchTopArtist(artistName) {
+    const button = document.getElementById('generateBtn');
+    const loading = document.getElementById('loading');
+    const initialRecommendations = document.getElementById('initialRecommendations');
+    const dynamicRecommendations = document.getElementById('dynamicRecommendations');
+    const error = document.getElementById('error');
+
+    // Reset previous state
+    error.classList.add('hidden');
+    dynamicRecommendations.innerHTML = '';
+    initialRecommendations.classList.add('hidden');
+    loading.classList.remove('hidden');
+    button.disabled = true;
+    button.textContent = `Searching "${artistName}"...`;
+
+    fetch(`/recommendations_artist_search?force_refresh=true&artist=${encodeURIComponent(artistName)}`, {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json' }
+    })
+    .then(response => {
+      if (!response.ok) {
+        throw new Error('Failed to fetch recommendations');
+      }
+      return response.json();
+    })
+    .then(data => {
+      if (!data.tracks || data.tracks.length === 0) {
+        showError(`No recommendations found for "${artistName}".`);
+        return;
+      }
+      displayRecommendations(data.tracks);
+    })
+    .catch(err => {
+      console.error('Error:', err);
+      showError(`Failed to generate recommendations for "${artistName}". Please try again.`);
+    })
+    .finally(() => {
+      button.disabled = false;
+      button.textContent = 'Favourite Genre Recommendations';
+      loading.classList.add('hidden');
+    });
+  }
+
+  function displayRecommendations(tracks) {
+    const dynamicRecommendations = document.getElementById('dynamicRecommendations');
+    dynamicRecommendations.innerHTML = ''; // Clear previous recommendations
+
+    const limitedTracks = tracks.slice(0, 20);
+
+    limitedTracks.forEach((track, index) => {
+      const [title, spotifyUrl, track_id, imageUrl, saved] = track;
+      let artist = 'Unknown Artist';
+      let song = title;
+
+      if (title.includes(' - ')) {
+        [artist, song] = title.split(' - ', 2);
+      }
+
+      const songCard = document.createElement('div');
+      songCard.className = 'bg-white rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 fade-in overflow-hidden';
+      songCard.style.animationDelay = `${index * 0.1}s`;
+      const gradientClass = `gradient-${(index % 10) + 1}`;
+      const isSavedClass = saved ? 'bg-green-500 hover:bg-green-600 text-white' : 'bg-blue-500 hover:bg-blue-600 text-white';
+      const isSavedText = saved ? 'Saved' : 'Save 💾';
+      songCard.innerHTML = `
+  <div class="${gradientClass} h-48 flex items-center justify-center relative overflow-hidden">
+    ${imageUrl
+      ? `<img src="${imageUrl}" alt="${song}" class="w-full h-full object-cover absolute inset-0">`
+      : `<span class="text-6xl opacity-90 drop-shadow-lg">🎵</span>`
+    }
+  </div>
+
+  <div class="p-4 flex flex-col h-40 text-center">
+    <div class="mb-4">
+      <h3 class="font-bold text-gray-800 text-lg leading-tight line-clamp-2">${song}</h3>
+      <p class="text-gray-600 text-sm line-clamp-2">${artist}</p>
+    </div>
+    <div class="flex justify-center gap-2 mt-auto">
+      <a href="${spotifyUrl}" target="_blank" 
+         class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-full text-sm font-semibold transition-colors duration-200">
+         Play ▶
+      </a>
+      <button onclick="saveTrack('${track_id}', this)" 
+              class="px-4 py-2 rounded-full text-sm font-semibold transition-colors duration-200 ${isSavedClass}">
+         ${isSavedText}
+      </button>
+          <button onclick="showPlaylistDropdown('${track_id}', this)"
+            class="px-4 py-2 rounded-full text-sm font-semibold bg-purple-500 hover:bg-purple-600 text-white">
+            Add to Playlist
+            </button>
+            <div class="playlist-dropdown hidden absolute bg-white shadow-lg rounded p-2 mt-1 z-50"></div>
+    </div>
+  </div>
+`;
+      dynamicRecommendations.appendChild(songCard);
+    });
+  }
+  function showToast(message) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.classList.add('opacity-100');
+    setTimeout(() => {
+        toast.classList.remove('opacity-100');
+    }, 2000);
+}
+
+  function saveTrack(track_id, btn) {
+      fetch('/save_track', {
+          method: 'POST',
+          headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+          },
+          body: JSON.stringify({ track_id: track_id })
+      })
+      .then(response => {
+          if (!response.ok) throw new Error("Failed to save track");
+          return response.json();
+      })
+      .then(data => {
+          showToast(data.message);
+
+          // Zmiana koloru przycisku na stałe
+        if (data.saved) {
+                btn.textContent = "Saved";
+                btn.classList.remove('bg-blue-500', 'hover:bg-blue-600');
+                btn.classList.add('bg-green-500', 'hover:bg-green-600');
+            } else {
+                btn.textContent = "Save 💾";
+                btn.classList.remove('bg-green-500', 'hover:bg-green-600');
+                btn.classList.add('bg-blue-500', 'hover:bg-blue-600');
+        }
+      })
+      .catch(err => {
+          console.error(err);
+          showToast("Error saving track.");
+      });
+  }    
+  function showError(message) {
+        const errorDiv = document.getElementById('error');
+        errorDiv.textContent = message;
+        errorDiv.classList.remove('hidden');
+  }
+
+ function showPlaylistDropdown(track_id, btn) {
+    // Sprawdź, czy dropdown już istnieje
+    let existingDropdown = document.querySelector('.playlist-dropdown');
+    if (existingDropdown) {
+        existingDropdown.remove();
+        // Jeśli dropdown już był pod tym samym przyciskiem, kończymy funkcję
+        if (existingDropdown.dataset.trackId === track_id) {
+            return;
+        }
+    }
+
+    // Tworzymy nowy dropdown
+    let dropdown = document.createElement('div');
+    dropdown.className = 'playlist-dropdown absolute bg-white shadow-lg rounded p-2 z-50';
+    dropdown.dataset.trackId = track_id; // żeby wiedzieć, do którego tracka należy
+    dropdown.style.minWidth = '150px';
+    document.body.appendChild(dropdown);
+
+    // Pozycjonowanie dropdown pod przyciskiem
+    const rect = btn.getBoundingClientRect();
+    dropdown.style.top = `${rect.bottom + window.scrollY}px`;
+    dropdown.style.left = `${rect.left + window.scrollX}px`;
+
+    dropdown.innerHTML = 'Loading...';
+    dropdown.classList.remove('hidden');
+
+     fetch('/user_playlists')
+        .then(res => res.json())
+        .then(data => {
+            if (!data.playlists || data.playlists.length === 0) {
+                dropdown.innerHTML = '<p class="p-2 text-gray-600">No playlists found</p>';
+                return;
+            }
+
+            dropdown.innerHTML = '';
+            data.playlists.forEach(pl => {
+                const plBtn = document.createElement('button');
+                plBtn.textContent = pl.name;
+                plBtn.className = 'block w-full text-left px-2 py-1 hover:bg-gray-100';
+                plBtn.onclick = () => addTrackToPlaylist(track_id, pl.id, dropdown);
+                dropdown.appendChild(plBtn);
+            });
+        });
+
+    // Zamknięcie dropdown przy kliknięciu poza nim
+    const closeDropdown = (e) => {
+        if (!dropdown.contains(e.target) && e.target !== btn) {
+            dropdown.remove();
+            document.removeEventListener('click', closeDropdown);
+        }
+    };
+    document.addEventListener('click', closeDropdown);
+}
+function addTrackToPlaylist(track_id, playlist_id, dropdown) {
+    fetch('/save_track', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+        },
+        body: JSON.stringify({ track_id, playlist_id })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.error) {
+            showToast("Error: " + data.error);
+        } else {
+            showToast(data.message);
+            dropdown.remove(); // zamykamy dropdown
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        showToast("Error adding track to playlist.");
+    });
+}
+</script>
+<div id="toast" class="fixed bottom-6 right-6 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg opacity-0 transition-opacity duration-300 pointer-events-none">
+  Saved to your library!
+</div>
+</body>
+</html>

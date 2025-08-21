@@ -1,0 +1,13 @@
+<nav class="bg-gray-800 p-4">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+        <a href="/" class="text-white text-2xl font-semibold">{{name}}</a>
+
+        <ul class="flex space-x-4">
+            <li><a href="/" class="text-white hover:text-gray-300">Recommendations</a></li>
+            <li><a href="{{ url_for('playlists') }}" class="text-white hover:text-gray-300">Your
+                    playlists</a></li>
+            <li><a href="/about" class="text-white hover:text-gray-300">About</a></li>
+            <li><a href="{{ url_for('logout') }}" class="text-white hover:text-gray-300">Logout</a></li>
+        </ul>
+    </div>
+</nav>
